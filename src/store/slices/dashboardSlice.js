@@ -1,4 +1,9 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import {
+  dashboardStats,
+  recentActivities,
+  chartData,
+} from "../../data/staticData";
 
 // Initial state for dashboard
 const initialState = {
@@ -35,81 +40,28 @@ const initialState = {
   lastUpdated: null,
 };
 
-// Async thunks for dashboard operations
+// Async thunks — return static data
 export const fetchDashboardStats = createAsyncThunk(
   "dashboard/fetchStats",
-  async (timePeriod = "7d", { rejectWithValue }) => {
-    try {
-      const response = await fetch(
-        `/api/admin/dashboard/stats?period=${timePeriod}`,
-        {
-          credentials: "include",
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("harfan_token")}`,
-          },
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error("Failed to fetch dashboard stats");
-      }
-
-      const data = await response.json();
-      return { ...data, timePeriod };
-    } catch (error) {
-      return rejectWithValue(error.message);
-    }
+  async (timePeriod = "7d") => {
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    return { ...dashboardStats, timePeriod };
   }
 );
 
 export const fetchRecentActivities = createAsyncThunk(
   "dashboard/fetchActivities",
-  async (limit = 10, { rejectWithValue }) => {
-    try {
-      const response = await fetch(
-        `/api/admin/dashboard/activities?limit=${limit}`,
-        {
-          credentials: "include",
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("harfan_token")}`,
-          },
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error("Failed to fetch recent activities");
-      }
-
-      return await response.json();
-    } catch (error) {
-      return rejectWithValue(error.message);
-    }
+  async () => {
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    return [...recentActivities];
   }
 );
 
 export const fetchChartData = createAsyncThunk(
   "dashboard/fetchChartData",
-  async ({ chartType, timePeriod = "7d" }, { rejectWithValue }) => {
-    try {
-      const response = await fetch(
-        `/api/admin/dashboard/charts/${chartType}?period=${timePeriod}`,
-        {
-          credentials: "include",
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("harfan_token")}`,
-          },
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error(`Failed to fetch ${chartType} chart data`);
-      }
-
-      const data = await response.json();
-      return { chartType, data };
-    } catch (error) {
-      return rejectWithValue(error.message);
-    }
+  async ({ chartType, timePeriod = "7d" }) => {
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    return { chartType, data: chartData[chartType] || [] };
   }
 );
 

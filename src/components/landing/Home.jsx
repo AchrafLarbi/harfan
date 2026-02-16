@@ -3,24 +3,26 @@ import {
   BookOpenIcon,
   Bars3Icon,
 } from "@heroicons/react/24/outline";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+
+// Target launch date - April 12, 2026
+const TARGET_DATE = new Date("2026-04-12T00:00:00").getTime();
+
+function calculateTimeLeft() {
+  const now = Date.now();
+  const diff = Math.max(0, TARGET_DATE - now);
+
+  return {
+    days: Math.floor(diff / (1000 * 60 * 60 * 24)),
+    hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
+    minutes: Math.floor((diff / (1000 * 60)) % 60),
+    seconds: Math.floor((diff / 1000) % 60),
+  };
+}
 
 export default function HeroSection() {
-  // Real-time countdown state
-  const [timeLeft, setTimeLeft] = useState({
-    days: 55,
-    hours: 20,
-    minutes: 12,
-    seconds: 39,
-  });
-
-  // Previous values to detect changes
-  const [prevTimeLeft, setPrevTimeLeft] = useState({
-    days: 55,
-    hours: 20,
-    minutes: 12,
-    seconds: 39,
-  });
+  const [timeLeft, setTimeLeft] = useState(calculateTimeLeft);
+  const [prevTimeLeft, setPrevTimeLeft] = useState(calculateTimeLeft);
 
   // Flip animation states
   const [flipStates, setFlipStates] = useState({
@@ -30,45 +32,31 @@ export default function HeroSection() {
     seconds: false,
   });
 
-  // Update countdown every second
+  const flipTimeoutRef = useRef(null);
+
+  // Update countdown every second using the real target date
   useEffect(() => {
     const timer = setInterval(() => {
-      setTimeLeft((prevTime) => {
-        let { days, hours, minutes, seconds } = prevTime;
-        const newTime = { ...prevTime };
-
-        if (seconds > 0) {
-          seconds--;
-        } else if (minutes > 0) {
-          seconds = 59;
-          minutes--;
-        } else if (hours > 0) {
-          seconds = 59;
-          minutes = 59;
-          hours--;
-        } else if (days > 0) {
-          seconds = 59;
-          minutes = 59;
-          hours = 23;
-          days--;
-        }
-
-        const updatedTime = { days, hours, minutes, seconds };
+      setTimeLeft((prev) => {
+        const updated = calculateTimeLeft();
 
         // Check for changes and trigger flip animations
         const newFlipStates = {
-          days: newTime.days !== days,
-          hours: newTime.hours !== hours,
-          minutes: newTime.minutes !== minutes,
-          seconds: newTime.seconds !== seconds,
+          days: prev.days !== updated.days,
+          hours: prev.hours !== updated.hours,
+          minutes: prev.minutes !== updated.minutes,
+          seconds: prev.seconds !== updated.seconds,
         };
 
         if (Object.values(newFlipStates).some(Boolean)) {
           setFlipStates(newFlipStates);
-          setPrevTimeLeft(newTime);
+          setPrevTimeLeft(prev);
+
+          // Clear any pending timeout
+          if (flipTimeoutRef.current) clearTimeout(flipTimeoutRef.current);
 
           // Reset flip states after animation
-          setTimeout(() => {
+          flipTimeoutRef.current = setTimeout(() => {
             setFlipStates({
               days: false,
               hours: false,
@@ -78,11 +66,14 @@ export default function HeroSection() {
           }, 600);
         }
 
-        return updatedTime;
+        return updated;
       });
     }, 1000);
 
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(timer);
+      if (flipTimeoutRef.current) clearTimeout(flipTimeoutRef.current);
+    };
   }, []);
 
   const statisticsData = [
@@ -117,8 +108,8 @@ export default function HeroSection() {
   ];
 
   return (
-    <section id="home" className="py-10" dir="rtl" data-aos="fade-up">
-      <div className="max-w-6xl mx-auto px-6 p-10">
+    <section id="home" className="py-6 sm:py-10" dir="rtl" data-aos="fade-up">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 p-4 sm:p-10">
         <style jsx>{`
           .flip-card {
             perspective: 400px;
@@ -155,21 +146,21 @@ export default function HeroSection() {
         `}</style>
         <div className="text-center">
           <div
-            className="inline-flex items-center gap-2 bg-[#3D4D9C33] rounded-full px-6 py-3 mb-12"
+            className="inline-flex items-center gap-2 bg-[#3D4D9C33] rounded-full px-4 sm:px-6 py-2 sm:py-3 mb-6 sm:mb-12"
             data-aos="fade-down"
           >
-            <BookmarkIcon className="w-5 h-5 text-primary" />
-            <span className="text-primary font-medium text-sm">
+            <BookmarkIcon className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
+            <span className="text-primary font-medium text-xs sm:text-sm">
               منصة تعليمية إسلامية متطورة
             </span>
           </div>
 
-          <div className="mb-8" data-aos="fade-up" data-aos-delay="100">
-            <h1 className="text-6xl font-bold mb-6 flex items-end justify-center gap-4">
+          <div className="mb-6 sm:mb-8" data-aos="fade-up" data-aos-delay="100">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-4 sm:mb-6 flex items-end justify-center gap-2 sm:gap-4">
               <span className="text-[#374151] font-bold">منصة</span>
               <div className="flex flex-col items-center text-primary relative">
                 <svg
-                  className="absolute -top-4 -left-6 w-8 h-7"
+                  className="absolute -top-3 -left-4 sm:-top-4 sm:-left-6 w-5 h-5 sm:w-8 sm:h-7"
                   width="40"
                   height="34"
                   viewBox="0 0 51 43"
@@ -189,18 +180,18 @@ export default function HeroSection() {
                     fill="#333333"
                   />
                 </svg>
-                <span className="font-bold underline decoration-secondary decoration-6 underline-offset-5 relative">
+                <span className="font-bold underline decoration-secondary decoration-4 sm:decoration-6 underline-offset-4 sm:underline-offset-5 relative">
                   حرفان
                 </span>
               </div>
             </h1>
-            <h2 className="text-6xl text-[#374151] font-bold">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-6xl text-[#374151] font-bold">
               لتعلم العربية و القرآن الكريم
             </h2>
           </div>
 
           <p
-            className="text-xl text-gray-500 max-w-3xl mx-auto mb-12 leading-relaxed "
+            className="text-base sm:text-lg md:text-xl text-gray-500 max-w-3xl mx-auto mb-8 sm:mb-12 leading-relaxed px-2"
             data-aos="fade-up"
             data-aos-delay="200"
           >
@@ -211,26 +202,26 @@ export default function HeroSection() {
           </p>
 
           <div
-            className="flex gap-4 justify-center items-center mb-20"
+            className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center mb-12 sm:mb-20 px-4 sm:px-0"
             data-aos="zoom-in"
             data-aos-delay="300"
           >
-            <button className="bg-primary text-white font-medium px-6 py-3 rounded-full flex items-center gap-2">
+            <button className="w-full sm:w-auto bg-primary text-white font-medium px-6 py-3 rounded-full flex items-center justify-center gap-2 text-sm sm:text-base">
               <BookOpenIcon className="w-5 h-5" />
               ابدأ رحلتك التعليمية
             </button>
-            <button className="border-2 border-primary text-primary font-medium px-6 py-3 rounded-full flex items-center gap-2">
+            <button className="w-full sm:w-auto border-2 border-primary text-primary font-medium px-6 py-3 rounded-full flex items-center justify-center gap-2 text-sm sm:text-base">
               <Bars3Icon className="w-5 h-5" />
               تصفح الخطط و الاسعار
             </button>
           </div>
 
           {/* Countdown Section */}
-          <div className="mb-8">
-            <p className="text-gray-600 mb-6 text-2xl">
+          <div className="mb-6 sm:mb-8">
+            <p className="text-gray-600 mb-4 sm:mb-6 text-base sm:text-xl md:text-2xl">
               رحلتك نحو العلم تبدأ قريباً...
             </p>
-            <div className="flex justify-center items-center gap-8 max-w-3xl mx-auto mb-4">
+            <div className="flex justify-center items-center gap-3 sm:gap-5 md:gap-8 max-w-3xl mx-auto mb-4">
               {statisticsData.map((stat, i) => (
                 <div
                   key={stat.id}
@@ -241,26 +232,26 @@ export default function HeroSection() {
                   {/* Flip Card Container */}
                   <div className="relative">
                     {/* Main Card */}
-                    <div className="relative w-32 h-32">
+                    <div className="relative w-16 h-16 sm:w-24 sm:h-24 md:w-28 md:h-28 lg:w-32 lg:h-32">
                       {/* Card Background with Notches */}
                       <div
                         className="absolute inset-0 bg-primary shadow-xl"
                         style={{
-                          borderRadius: "16px",
+                          borderRadius: "10px",
                         }}
                       ></div>
 
                       {/* Left Notch */}
-                      <div className="absolute left-0 top-1/2 w-3 h-6 bg-primary transform -translate-y-1/2 -translate-x-1.5 rounded-3xl"></div>
+                      <div className="absolute left-0 top-1/2 w-2 h-4 sm:w-3 sm:h-6 bg-white transform -translate-y-1/2 -translate-x-1 sm:-translate-x-1.5 rounded-3xl"></div>
 
                       {/* Right Notch */}
-                      <div className="absolute right-0 top-1/2 w-3 h-6 bg-primary transform -translate-y-1/2 translate-x-1.5 rounded-3xl"></div>
+                      <div className="absolute right-0 top-1/2 w-2 h-4 sm:w-3 sm:h-6 bg-white transform -translate-y-1/2 translate-x-1 sm:translate-x-1.5 rounded-3xl"></div>
 
                       {/* Content Container */}
                       <div
                         className="relative w-full h-full text-white flex flex-col overflow-hidden"
                         style={{
-                          borderRadius: "16px",
+                          borderRadius: "10px",
                         }}
                       >
                         {/* Top Half with Flip Animation */}
@@ -270,10 +261,10 @@ export default function HeroSection() {
                               flipStates[stat.key] ? "flip-animation" : ""
                             }`}
                             style={{
-                              borderRadius: "16px",
+                              borderRadius: "10px",
                             }}
                           >
-                            <div className="text-8xl font-bold">
+                            <div className="text-3xl sm:text-5xl md:text-6xl lg:text-8xl font-bold">
                               {flipStates[stat.key]
                                 ? stat.prevNumber
                                 : stat.number}
@@ -281,20 +272,20 @@ export default function HeroSection() {
                           </div>
 
                           {/* Middle Line */}
-                          <div className="absolute top-1/2 left-2 right-2 h-1 transform -translate-y-1/2 z-10 bg-[#2B3C8E] "></div>
+                          <div className="absolute top-1/2 left-1 right-1 sm:left-2 sm:right-2 h-0.5 sm:h-1 transform -translate-y-1/2 z-10 bg-[#2B3C8E]"></div>
 
                           {/* Flipping number overlay */}
                           {flipStates[stat.key] && (
                             <div
                               className="absolute inset-0 bg-primary flex items-center justify-center"
                               style={{
-                                borderRadius: "16px",
+                                borderRadius: "10px",
                                 animation: "flipTop 0.6s ease-in-out",
                                 animationDelay: "0.3s",
                                 animationFillMode: "forwards",
                               }}
                             >
-                              <div className="text-8xl font-bold">
+                              <div className="text-3xl sm:text-5xl md:text-6xl lg:text-8xl font-bold">
                                 {stat.number}
                               </div>
                             </div>
@@ -305,13 +296,13 @@ export default function HeroSection() {
                   </div>
 
                   {/* Label */}
-                  <div className="text-gray-600 font-light text-2xl mt-4">
+                  <div className="text-gray-600 font-light text-sm sm:text-lg md:text-xl lg:text-2xl mt-2 sm:mt-4">
                     {stat.label}
                   </div>
                 </div>
               ))}
             </div>
-            <p className="text-gray-500 text-2xl font-medium">
+            <p className="text-gray-500 text-sm sm:text-lg md:text-xl lg:text-2xl font-medium">
               نعدّ الثواني لانطلاق منصّتنا التعليمية!
             </p>
           </div>
@@ -320,3 +311,4 @@ export default function HeroSection() {
     </section>
   );
 }
+

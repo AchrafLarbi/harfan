@@ -1,4 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import { adminProfile } from "../../data/staticData";
 
 // Initial state for admin
 const initialState = {
@@ -26,53 +27,20 @@ const initialState = {
   },
 };
 
-// Async thunks for admin operations
+// Async thunks — return static data
 export const fetchAdminProfile = createAsyncThunk(
   "admin/fetchProfile",
-  async (_, { rejectWithValue }) => {
-    try {
-      // This would call your API to get admin profile
-      const response = await fetch("/api/admin/profile", {
-        credentials: "include",
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("harfan_token")}`,
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to fetch admin profile");
-      }
-
-      return await response.json();
-    } catch (error) {
-      return rejectWithValue(error.message);
-    }
+  async () => {
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    return { ...adminProfile };
   }
 );
 
 export const updateAdminPreferences = createAsyncThunk(
   "admin/updatePreferences",
-  async (preferences, { rejectWithValue }) => {
-    try {
-      // This would call your API to update preferences
-      const response = await fetch("/api/admin/preferences", {
-        method: "PUT",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("harfan_token")}`,
-        },
-        body: JSON.stringify(preferences),
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to update preferences");
-      }
-
-      return await response.json();
-    } catch (error) {
-      return rejectWithValue(error.message);
-    }
+  async (preferences) => {
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    return { ...preferences };
   }
 );
 

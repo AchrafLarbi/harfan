@@ -68,39 +68,16 @@ export const isTokenExpired = (token) => {
   }
 };
 
-// API Configuration (should match the one in api.js)
-const API_BASE_URL = "https://0vrkzhm5-8000.uks1.devtunnels.ms/";
+// API Configuration (kept for compatibility)
+const API_BASE_URL = "http://localhost:8000/";
 
-// Refresh token using httpOnly cookie
+// Refresh token — no network call, just return the existing token
 export const refreshAccessToken = async () => {
-  try {
-    const response = await fetch(`${API_BASE_URL}auth/token/refresh/`, {
-      method: "POST",
-      credentials: "include", // Important: This sends httpOnly cookies
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-
-    if (!response.ok) {
-      throw new Error("Failed to refresh token");
-    }
-
-    const data = await response.json();
-
-    if (data.access) {
-      setAccessToken(data.access);
-      storeAccessTokenInStorage(data.access);
-      return data.access;
-    }
-
-    throw new Error("No access token in refresh response");
-  } catch (error) {
-    console.error("Token refresh failed:", error);
-    clearAccessToken();
-    clearAccessTokenFromStorage();
-    throw error;
+  const token = getAccessToken() || getAccessTokenFromStorage();
+  if (token) {
+    return token;
   }
+  throw new Error("No token available");
 };
 
 // Initialize token from storage on app start

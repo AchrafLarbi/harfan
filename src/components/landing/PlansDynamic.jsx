@@ -1,49 +1,17 @@
-import React, { useState, useEffect } from "react";
-import { contentService } from "../../services/contentApi";
+import React from "react";
+import { plansByCategory } from "../../data/staticData";
 
 export default function PlansDynamic() {
-  const [plansContent, setPlansContent] = useState({
+  const plansContent = {
     title_main: "اختر",
     title_highlighted: "الخطة",
     title_secondary: "المناسبة لك",
     description:
       "خطط مرنة ومناسبة لجميع الاحتياجات مع ضمان أفضل قيمة مقابل المال.",
     badge_text: "الخطط والأسعار",
-  });
-  const [plans, setPlans] = useState({
-    regular: [],
-    special: [],
-  });
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  };
+  const plans = plansByCategory;
 
-  useEffect(() => {
-    const fetchPlansContent = async () => {
-      try {
-        setLoading(true);
-        const [contentData, plansData] = await Promise.all([
-          contentService.getLandingPageContent(),
-          contentService.getPlansByCategory(),
-        ]);
-
-        if (contentData.plans_section) {
-          setPlansContent(contentData.plans_section);
-        }
-
-        if (plansData) {
-          setPlans(plansData);
-        }
-      } catch (err) {
-        console.error("Error fetching plans content:", err);
-        setError("Failed to load content");
-        // Keep default content on error
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchPlansContent();
-  }, []);
 
   const renderPlanCard = (plan) => (
     <div
@@ -51,18 +19,15 @@ export default function PlansDynamic() {
       className={`flex-1 border-2 rounded-3xl shadow-lg p-8 max-w-md mx-auto transition-all hover:scale-105 hover:shadow-xl relative`}
       style={{
         backgroundColor: plan.background_color,
-        borderColor: plan.border_color.includes("-") ? "" : plan.border_color,
+        borderColor: plan.border_color,
       }}
       data-aos="zoom-in"
       data-aos-delay={plan.order * 150}
     >
       {plan.badge_text && (
         <div
-          className={`absolute -top-6 left-1/2 -translate-x-1/2 text-${plan.price_color.replace(
-            "-600",
-            "-700"
-          )} font-bold text-md px-8 py-2 rounded-full flex items-center gap-2 shadow-md`}
-          style={{ backgroundColor: plan.background_color }}
+          className="absolute -top-6 left-1/2 -translate-x-1/2 font-bold text-md px-8 py-2 rounded-full flex items-center gap-2 shadow-md"
+          style={{ backgroundColor: plan.background_color, color: plan.price_color }}
         >
           {plan.plan_category === "regular" && plan.badge_text === "جماعي" && (
             <svg
@@ -100,7 +65,7 @@ export default function PlansDynamic() {
 
       <div className="flex items-center justify-center gap-2 mb-4">
         <span className="text-gray-400 text-xl">{plan.duration_text}</span>
-        <span className={`text-${plan.price_color} text-3xl font-bold`}>
+        <span className="text-3xl font-bold" style={{ color: plan.price_color }}>
           {plan.currency}
           {plan.price}
         </span>
@@ -111,9 +76,9 @@ export default function PlansDynamic() {
           plan.features.map((feature, index) => (
             <li key={index} className="flex items-center gap-2">
               <svg
-                className={`w-5 h-5 text-${plan.icon_color}`}
+                className="w-5 h-5"
                 fill="none"
-                stroke="currentColor"
+                stroke={plan.icon_color}
                 strokeWidth="2"
                 viewBox="0 0 24 24"
               >
@@ -128,18 +93,10 @@ export default function PlansDynamic() {
           ))}
       </ul>
 
-      <button
-        className={`w-full bg-gradient-to-r from-${
-          plan.button_gradient_from
-        } to-${
-          plan.button_gradient_to
-        } hover:from-${plan.button_gradient_from.replace(
-          "400",
-          "500"
-        )} hover:to-${plan.button_gradient_to.replace(
-          "500",
-          "600"
-        )} text-white font-bold py-3 rounded-full flex items-center justify-center gap-2 text-lg transition-all shadow-md`}
+      <a
+        href="/signup"
+        className="w-full text-white font-bold py-3 rounded-full flex items-center justify-center gap-2 text-lg transition-all shadow-md cursor-pointer hover:opacity-90 hover:shadow-lg"
+        style={{ backgroundColor: plan.button_color }}
       >
         <svg
           className="w-5 h-5"
@@ -152,28 +109,14 @@ export default function PlansDynamic() {
           <path d="M12 8v4l3 3" />
         </svg>
         {plan.button_text}
-      </button>
+      </a>
     </div>
   );
-
-  if (loading) {
-    return (
-      <section id="plans" className="py-20" dir="rtl">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-center items-center min-h-[400px]">
-            <div className="text-center">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-              <p className="text-gray-600">جاري تحميل الخطط...</p>
-            </div>
-          </div>
-        </div>
-      </section>
-    );
-  }
 
   return (
     <section id="plans" className="py-20" dir="rtl">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
         <div
           className="text-center mb-12 flex flex-col items-center"
           data-aos="fade-up"
@@ -239,12 +182,6 @@ export default function PlansDynamic() {
             {plansContent.description}
           </p>
         </div>
-
-        {error && (
-          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-8 text-center">
-            <p>{error}</p>
-          </div>
-        )}
 
         {/* Regular Plans */}
         {plans.regular && plans.regular.length > 0 && (

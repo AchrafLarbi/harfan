@@ -1,54 +1,17 @@
-import React, { useState, useEffect } from "react";
-import { contentService } from "../../services/contentApi";
+import React from "react";
 import kidImage from "../../assets/landing/kid.png";
 import background from "../../assets/landing/background.png";
 
 export default function About() {
-  const [aboutContent, setAboutContent] = useState({
+  const aboutContent = {
     title_main: "منصة",
     title_highlighted: "تعليمية",
     title_secondary: "إسلامية متطورة",
     description:
       "حرفان منصة تعليمية تفاعلية تجمع بين تعلم اللغة العربية وحفظ القرآن الكريم بأسلوب مبسط شيق ومتدرج بحيث تركز على التعليم بالتكنولوجيا والأنشطة التفاعلية أين يجد المتعلم نفسه في قضاء بيئة تعليمية عليا القيم الأصدق ويزيد من ثقته واحترامه مقارنة بالطرق التقليدية أي أنه لا يكتفي بشاهدته المحتوى وقراءته فقط بل يشارك فيه.",
     badge_text: "من نحن ؟",
-  });
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  };
 
-  useEffect(() => {
-    const fetchAboutContent = async () => {
-      try {
-        setLoading(true);
-        const content = await contentService.getLandingPageContent();
-        if (content.about) {
-          setAboutContent(content.about);
-        }
-      } catch (err) {
-        console.error("Error fetching about content:", err);
-        setError("Failed to load content");
-        // Keep default content on error
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchAboutContent();
-  }, []);
-
-  if (loading) {
-    return (
-      <section id="about" className="py-20" dir="rtl">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex justify-center items-center min-h-[400px]">
-            <div className="text-center">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-              <p className="text-gray-600">جاري تحميل المحتوى...</p>
-            </div>
-          </div>
-        </div>
-      </section>
-    );
-  }
 
   return (
     <section id="about" className="py-20" dir="rtl" data-aos="fade-up">
@@ -121,11 +84,7 @@ export default function About() {
             >
               {aboutContent.description}
             </p>
-            {error && (
-              <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
-                <p className="text-sm">{error}</p>
-              </div>
-            )}
+
           </div>
           <div
             className="order-2 lg:order-2 relative flex justify-center items-center"

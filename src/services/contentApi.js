@@ -1,129 +1,63 @@
-import axios from "axios";
+import {
+  landingPageContent,
+  allPlans,
+  plansByCategory,
+} from "../data/staticData";
 
-const API_BASE_URL = `${
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/"
-}api/content`;
-
-// Create axios instance for content API
-const contentAPI = axios.create({
-  baseURL: API_BASE_URL,
-  headers: {
-    "Content-Type": "application/json",
-  },
-});
-
-// Landing Page Content Services
+// Landing Page Content Services — returns static data
 export const contentService = {
-  // Get all landing page content
   getLandingPageContent: async () => {
-    try {
-      const response = await contentAPI.get("/sections/get_content/");
-      return response.data;
-    } catch (error) {
-      console.error("Error fetching landing page content:", error);
-      throw error;
-    }
+    return { ...landingPageContent };
   },
 
-  // Get about section content only
   getAboutContent: async () => {
-    try {
-      const response = await contentAPI.get("/sections/about/");
-      return response.data;
-    } catch (error) {
-      console.error("Error fetching about content:", error);
-      throw error;
-    }
+    return { ...landingPageContent.about };
   },
 
-  // Get plans section content only
   getPlansContent: async () => {
-    try {
-      const response = await contentAPI.get("/sections/plans_content/");
-      return response.data;
-    } catch (error) {
-      console.error("Error fetching plans content:", error);
-      throw error;
-    }
+    return { ...landingPageContent.plans_section };
   },
 
-  // Get plans by category
   getPlansByCategory: async () => {
-    try {
-      const response = await contentAPI.get("/plans/by_category/");
-      return response.data;
-    } catch (error) {
-      console.error("Error fetching plans by category:", error);
-      throw error;
-    }
+    return {
+      regular: [...plansByCategory.regular],
+      special: [...plansByCategory.special],
+    };
   },
 
-  // Get all plans
   getAllPlans: async () => {
-    try {
-      const response = await contentAPI.get("/plans/");
-      return response.data;
-    } catch (error) {
-      console.error("Error fetching all plans:", error);
-      throw error;
-    }
+    return [...allPlans];
   },
 
-  // Admin only functions (require authentication)
-  updateLandingPageSection: async (sectionId, data, token) => {
-    try {
-      const response = await contentAPI.put(`/sections/${sectionId}/`, data, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-      return response.data;
-    } catch (error) {
-      console.error("Error updating landing page section:", error);
-      throw error;
-    }
+  // Admin CRUD — work on the in-memory array
+  updateLandingPageSection: async (sectionId, data, _token) => {
+    return { id: sectionId, ...data };
   },
 
-  updatePlan: async (planId, data, token) => {
-    try {
-      const response = await contentAPI.put(`/plans/${planId}/`, data, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-      return response.data;
-    } catch (error) {
-      console.error("Error updating plan:", error);
-      throw error;
+  updatePlan: async (planId, data, _token) => {
+    const idx = allPlans.findIndex((p) => p.id === planId);
+    if (idx !== -1) {
+      Object.assign(allPlans[idx], data);
+      return { ...allPlans[idx] };
     }
+    return { id: planId, ...data };
   },
 
-  createPlan: async (data, token) => {
-    try {
-      const response = await contentAPI.post(`/plans/`, data, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-      return response.data;
-    } catch (error) {
-      console.error("Error creating plan:", error);
-      throw error;
-    }
+  createPlan: async (data, _token) => {
+    const newPlan = {
+      id: Date.now(),
+      ...data,
+    };
+    allPlans.push(newPlan);
+    return { ...newPlan };
   },
 
-  deletePlan: async (planId, token) => {
-    try {
-      const response = await contentAPI.delete(`/plans/${planId}/`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-      return response.data;
-    } catch (error) {
-      console.error("Error deleting plan:", error);
-      throw error;
+  deletePlan: async (planId, _token) => {
+    const idx = allPlans.findIndex((p) => p.id === planId);
+    if (idx !== -1) {
+      allPlans.splice(idx, 1);
     }
+    return { success: true };
   },
 };
 
